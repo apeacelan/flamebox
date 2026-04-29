@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlameBox — Cloud Kitchen & Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --flame: #FF4500;
+    --ember: #FF8C00;
+    --smoke: #1A1A1A;
+    --ash: #2C2C2C;
+    --cream: #F5F0E8;
+    --muted: #888;
+    --white: #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--smoke);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ──── NAV ──── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5vw;
+    background: rgba(26,26,26,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,69,0,0.15);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.08em;
+    color: var(--flame);
+  }
+  .nav-logo span { color: var(--cream); }
+  nav ul { display: flex; gap: 2rem; list-style: none; }
+  nav ul a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--flame); }
+  .nav-cta {
+    background: var(--flame);
+    color: var(--white) !important;
+    padding: 0.5rem 1.2rem;
+    border: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--ember) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--cream); transition: all 0.3s; }
+
+  /* ──── HERO ──── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 5vw 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 40%, rgba(255,69,0,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.04;
+    background-image: linear-gradient(var(--cream) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--cream) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--flame); border: 1px solid rgba(255,69,0,0.35);
+    padding: 0.35rem 0.75rem; margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 9vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1 .accent { color: var(--flame); display: block; }
+  .hero-sub {
+    font-size: 1.05rem; font-weight: 300;
+    color: rgba(245,240,232,0.65); line-height: 1.7;
+    max-width: 420px; margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp 0.8s 0.3s ease both; }
+  .btn-primary {
+    background: var(--flame); color: var(--white);
+    padding: 0.9rem 2rem; font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    border: none; cursor: pointer; text-decoration: none;
+    display: inline-block; transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--ember); transform: translateY(-2px); }
+  .btn-outline {
+    border: 1px solid rgba(245,240,232,0.3); color: var(--cream);
+    padding: 0.9rem 2rem; font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    background: transparent; cursor: pointer; text-decoration: none;
+    display: inline-block; transition: border-color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--flame); color: var(--flame); }
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem; color: var(--flame); line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem;
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-card {
+    background: var(--ash);
+    border: 1px solid rgba(255,69,0,0.2);
+    padding: 2rem;
+    width: 100%; max-width: 400px;
+    animation: fadeUp 0.8s 0.3s ease both;
+    position: relative;
+  }
+  .hero-card::after {
+    content: '';
+    position: absolute; top: -1px; left: 0; width: 40%; height: 2px;
+    background: var(--flame);
+  }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: #4CAF50; margin-bottom: 1.2rem;
+  }
+  .live-dot { width: 6px; height: 6px; background: #4CAF50; border-radius: 50%; animation: pulse 1.5s infinite; }
+  .order-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.8rem 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.88rem;
+  }
+  .order-item:last-child { border-bottom: none; }
+  .order-item-name { color: var(--cream); }
+  .order-item-status {
+    font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.6rem;
+  }
+  .status-kitchen { background: rgba(255,140,0,0.15); color: var(--ember); }
+  .status-delivery { background: rgba(255,69,0,0.15); color: var(--flame); }
+  .status-done { background: rgba(76,175,80,0.15); color: #4CAF50; }
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .card-footer-label { font-size: 0.75rem; color: var(--muted); }
+  .card-footer-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--flame); }
+  .ticker {
+    margin-top: 1.2rem; padding: 0.7rem;
+    background: rgba(255,69,0,0.07); border-left: 2px solid var(--flame);
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--muted); letter-spacing: 0.05em;
+  }
+  .ticker strong { color: var(--flame); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ──── MARQUEE ──── */
+  .marquee-bar {
+    background: var(--flame); padding: 0.65rem 0;
+    overflow: hidden; white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex; gap: 3rem;
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--white); flex-shrink: 0;
+  }
+  .marquee-dot { color: rgba(255,255,255,0.5); }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ──── SECTIONS common ──── */
+  section { padding: 6rem 5vw; }
+  .section-tag {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--flame);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1; letter-spacing: 0.03em; margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 1rem; font-weight: 300;
+    color: rgba(245,240,232,0.6); max-width: 520px; line-height: 1.7;
+  }
+
+  /* ──── SERVICES ──── */
+  #services { background: var(--ash); }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5px; margin-top: 3.5rem;
+    background: rgba(255,69,0,0.1);
+  }
+  .service-card {
+    background: var(--ash); padding: 2.2rem 2rem;
+    transition: background 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .service-card:hover { background: #333; }
+  .service-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--flame); transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-icon {
+    font-size: 2rem; margin-bottom: 1.2rem; display: block;
+  }
+  .service-card h3 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
+    letter-spacing: 0.05em; margin-bottom: 0.6rem;
+  }
+  .service-card p { font-size: 0.88rem; color: rgba(245,240,232,0.55); line-height: 1.65; }
+
+  /* ──── HOW IT WORKS ──── */
+  #how { background: var(--smoke); }
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem; margin-top: 3.5rem; position: relative;
+  }
+  .step { position: relative; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 4rem;
+    color: rgba(255,69,0,0.15); line-height: 1; margin-bottom: 0.5rem;
+  }
+  .step h4 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem;
+    letter-spacing: 0.05em; margin-bottom: 0.5rem;
+  }
+  .step p { font-size: 0.85rem; color: rgba(245,240,232,0.55); line-height: 1.6; }
+  .step-line {
+    position: absolute; top: 2rem; right: -1rem; width: 2rem;
+    height: 1px; background: rgba(255,69,0,0.3);
+  }
+
+  /* ──── MENU PREVIEW ──── */
+  #menu { background: var(--ash); }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .menu-card {
+    background: var(--smoke); border: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden; transition: transform 0.2s, border-color 0.2s;
+  }
+  .menu-card:hover { transform: translateY(-4px); border-color: rgba(255,69,0,0.3); }
+  .menu-img {
+    height: 150px; display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem; background: rgba(255,69,0,0.06);
+  }
+  .menu-info { padding: 1.2rem; }
+  .menu-name {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem;
+    letter-spacing: 0.04em; margin-bottom: 0.3rem;
+  }
+  .menu-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.8rem; }
+  .menu-footer { display: flex; justify-content: space-between; align-items: center; }
+  .menu-price { font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--flame); }
+  .menu-time { font-size: 0.72rem; color: var(--muted); }
+  .ai-badge {
+    display: inline-block; font-family: 'Space Mono', monospace; font-size: 0.55rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(255,140,0,0.12); color: var(--ember);
+    padding: 0.2rem 0.5rem; margin-bottom: 0.5rem;
+  }
+
+  /* ──── ORDER FORM ──── */
+  #order { background: var(--smoke); }
+  .form-wrapper {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: start; margin-top: 3rem;
+  }
+  .form-info h3 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2rem;
+    letter-spacing: 0.04em; margin-bottom: 1rem;
+  }
+  .form-info p { font-size: 0.9rem; color: rgba(245,240,232,0.55); line-height: 1.7; margin-bottom: 1.5rem; }
+  .form-feature {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.85rem; color: rgba(245,240,232,0.7);
+    margin-bottom: 0.75rem;
+  }
+  .form-feature-dot { width: 6px; height: 6px; background: var(--flame); flex-shrink: 0; }
+  form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  label {
+    font-family: 'Space Mono', monospace; font-size: 0.62rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); display: block; margin-bottom: 0.35rem;
+  }
+  input, select, textarea {
+    width: 100%; background: var(--ash); border: 1px solid rgba(255,255,255,0.08);
+    color: var(--cream); padding: 0.8rem 1rem;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--flame); }
+  input::placeholder, textarea::placeholder { color: rgba(245,240,232,0.25); }
+  select option { background: var(--ash); }
+  textarea { min-height: 110px; resize: vertical; }
+  .form-submit {
+    background: var(--flame); color: var(--white);
+    padding: 1rem 2rem; border: none; cursor: pointer;
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    width: 100%; transition: background 0.2s;
+    position: relative;
+  }
+  .form-submit:hover { background: var(--ember); }
+  .form-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .form-note {
+    font-size: 0.72rem; color: var(--muted);
+    text-align: center; margin-top: 0.5rem;
+  }
+  /* Success/Error toast */
+  #toast {
+    display: none; position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+    padding: 1rem 1.5rem; max-width: 320px;
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    letter-spacing: 0.05em; border-left: 3px solid;
+    animation: fadeUp 0.3s ease;
+  }
+  #toast.success { background: rgba(76,175,80,0.15); border-color: #4CAF50; color: #4CAF50; }
+  #toast.error   { background: rgba(255,69,0,0.15);  border-color: var(--flame); color: var(--flame); }
+
+  /* ──── FOOTER ──── */
+  footer {
+    background: var(--ash); padding: 3rem 5vw;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem;
+    color: var(--flame); letter-spacing: 0.08em;
+  }
+  .footer-logo span { color: var(--cream); }
+  .footer-copy { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--flame); }
+
+  /* ──── RESPONSIVE ──── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 7rem; }
+    .hero-visual { margin-top: 3rem; }
+    .form-wrapper { grid-template-columns: 1fr; gap: 2.5rem; }
+    nav ul { display: none; }
+    nav ul.open {
+      display: flex; flex-direction: column; gap: 1rem;
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--ash); padding: 1.5rem 5vw;
+      border-bottom: 1px solid rgba(255,69,0,0.15);
+    }
+    .hamburger { display: flex; }
+    footer { grid-template-columns: 1fr; text-align: center; }
+    .footer-links { justify-content: center; }
+  }
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { flex-direction: column; gap: 1rem; }
+    .steps { grid-template-columns: 1fr; }
+    .step-line { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <div class="nav-logo">Flame<span>Box</span></div>
+  <ul id="nav-menu">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#order" class="nav-cta">Order Now</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Live · Astana & Delivery Zones</div>
+    <h1>
+      Chef-Grade<br>
+      <span class="accent">Delivered Hot</span><br>
+    </h1>
+    <p class="hero-sub">
+      FlameBox is a cloud kitchen built for speed. Fresh ingredients, top chefs. Your order triggers a fully automated kitchen-to-door pipeline.
+    </p>
+    <div class="hero-btns">
+      <a href="#order" class="btn-primary">Place an Order</a>
+      <a href="#menu" class="btn-outline">Browse Menu</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">18<sup style="font-size:1.2rem">min</sup></div>
+        <div class="stat-label">Avg Delivery</div>
+      </div>
+      <div>
+        <div class="stat-num">5.0★</div>
+        <div class="stat-label">Rating</div>
+      </div>
+      <div>
+        <div class="stat-num">1Bil+</div>
+        <div class="stat-label">Orders / Month</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="live-badge"><span class="live-dot"></span>Live Kitchen Feed</div>
+      <div class="order-item">
+        <span class="order-item-name">🔥 Spicy Wagyu Burger</span>
+        <span class="order-item-status status-kitchen">Kitchen</span>
+      </div>
+      <div class="order-item">
+        <span class="order-item-name">🍜 Truffle Ramen Bowl</span>
+        <span class="order-item-status status-delivery">On Way</span>
+      </div>
+      <div class="order-item">
+        <span class="order-item-name">🥗 Miso Salmon Box</span>
+        <span class="order-item-status status-done">Delivered</span>
+      </div>
+      <div class="order-item">
+        <span class="order-item-name">🍕 Burrata Flatbread</span>
+        <span class="order-item-status status-kitchen">Kitchen</span>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-footer-label">Active Orders Now</div>
+          <div class="card-footer-val" id="live-count">47</div>
+        </div>
+        <div style="text-align:right">
+          <div class="card-footer-label">AI Dispatch</div>
+          <div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:#4CAF50;margin-top:0.2rem;">● Optimizing Routes</div>
+        </div>
+      </div>
+      <div class="ticker">
+        <strong>AI:</strong> Wagyu patties restocked. Truffle inventory at <strong>23%</strong> — reorder queued.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span class="marquee-item">Live Order Tracking</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">AI-Powered Dispatch</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">WhatsApp Status Updates</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Smart Inventory</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Cloud Kitchen</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">18-Min Delivery</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Chef-Grade Meals</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Live Order Tracking</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">AI-Powered Dispatch</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">WhatsApp Status Updates</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Smart Inventory</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Live Order Tracking</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">AI-Powered Dispatch</span><span class="marquee-dot">·</span>
+  </div>
+</div>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-tag">What We Do</div>
+  <div class="section-title">Built Different.<br>Delivered Faster.</div>
+  <p class="section-sub">Every order passes through a smart automation pipeline — from the moment you click "Order" to the moment it's at your door.</p>
+  <div class="services-grid">
+    <div class="service-card">
+      <span class="service-icon">⚡</span>
+      <h3>Instant Order Processing</h3>
+      <p>Orders flow directly to the kitchen display in under 3 seconds. Stock validation happens automatically.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🗺️</span>
+      <h3>Smart Route Dispatch</h3>
+      <p>Our AI assigns the nearest available driver and optimizes the route in real time. You get WhatsApp updates every 10 minutes until delivery.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">📦</span>
+      <h3>Automated Inventory</h3>
+      <p>When any ingredient falls below threshold, supplier emails fire automatically. No stockouts.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🤖</span>
+      <h3>AI Menu Intelligence</h3>
+      <p>Every night, our AI ranks dishes by performance, margin, and trends. Then recommends price adjustments to keep us competitive.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">⭐</span>
+      <h3>Review Management</h3>
+      <p>Loved it? We send a review request. Had an issue? Our manager is notified instantly and reaches out before you even close the app.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🔒</span>
+      <h3>Reliability First</h3>
+      <p>Built with error-handling on every trigger. If a service goes down, fallback logic starts to work, your order is never lost without notification.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="section-tag">The Process</div>
+  <div class="section-title">Order to Door in 4 Steps</div>
+  <p class="section-sub">A fully automated pipeline from the moment you submit your order.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h4>You Order</h4>
+      <p>Submit via our website or Telegram bot. Your order hits the n8n webhook instantly.</p>
+      <div class="step-line"></div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h4>Stock Check</h4>
+      <p>Google Sheets validates all items are in stock. Kitchen Telegram channel receives an alert within seconds.</p>
+      <div class="step-line"></div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h4>Driver Assigned</h4>
+      <p>Nearest driver gets the job. Google Maps calculates ETA. You receive WhatsApp updates every 10 minutes.</p>
+      <div class="step-line"></div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h4>Delivered & Reviewed</h4>
+      <p>30 minutes after delivery, we send a review request. Negative? Manager is notified within 60 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── MENU ── -->
+<section id="menu">
+  <div class="section-tag">Our Menu</div>
+  <div class="section-title">Today's Top Picks</div>
+  <p class="section-sub">Ranked daily by our AI based on orders, ratings, and margins.</p>
+  <div class="menu-grid">
+    <div class="menu-card">
+      <div class="menu-img">🔥</div>
+      <div class="menu-info">
+        <div class="ai-badge">AI #1 Pick</div>
+        <div class="menu-name">Spicy Wagyu Burger</div>
+        <div class="menu-desc">200g wagyu horse meat patty, ghost chili aioli, brioche bun</div>
+        <div class="menu-footer">
+          <span class="menu-price">₸ 4,200</span>
+          <span class="menu-time">~20 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-img">🍜</div>
+      <div class="menu-info">
+        <div class="menu-name">Truffle Ramen Bowl</div>
+        <div class="menu-desc">48-hr beef broth, black truffle oil, beef</div>
+        <div class="menu-footer">
+          <span class="menu-price">₸ 3,800</span>
+          <span class="menu-time">~18 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-img">🥗</div>
+      <div class="menu-info">
+        <div class="menu-name">Miso Salmon Box</div>
+        <div class="menu-desc">Norwegian salmon, miso glaze, edamame rice bowl</div>
+        <div class="menu-footer">
+          <span class="menu-price">₸ 3,500</span>
+          <span class="menu-time">~15 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-img">🍕</div>
+      <div class="menu-info">
+        <div class="menu-name">Burrata Flatbread</div>
+        <div class="menu-desc">Fresh burrata, heirloom tomato, pesto, 48-hr wait dough</div>
+        <div class="menu-footer">
+          <span class="menu-price">₸ 2,900</span>
+          <span class="menu-time">~16 min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ORDER FORM ── -->
+<section id="order">
+  <div class="section-tag">Place Your Order</div>
+  <div class="section-title">Order in 60 Seconds</div>
+  <div class="form-wrapper">
+    <div class="form-info">
+      <h3>What Happens After You Submit?</h3>
+      <p>Your order fires directly into our n8n automation pipeline via a live webhook. Within seconds, our kitchen gets the alert and stock is validated.</p>
+      <div class="form-feature"><div class="form-feature-dot"></div> Webhook triggers n8n immediately</div>
+      <div class="form-feature"><div class="form-feature-dot"></div> Stock validated in Google Sheets</div>
+      <div class="form-feature"><div class="form-feature-dot"></div> Kitchen Telegram alert in &lt;5 seconds</div>
+      <div class="form-feature"><div class="form-feature-dot"></div> WhatsApp status updates every 10 min</div>
+      <div class="form-feature"><div class="form-feature-dot"></div> Post-delivery review request auto-sent</div>
+    </div>
+    <div>
+      <form id="order-form">
+        <div class="form-row">
+          <div>
+            <label for="fname">First Name</label>
+            <input type="text" id="fname" name="first_name" placeholder="Aibek" required>
+          </div>
+          <div>
+            <label for="phone">Phone / WhatsApp</label>
+            <input type="tel" id="phone" name="phone" placeholder="+7 701 234 5678" required>
+          </div>
+        </div>
+        <div>
+          <label for="address">Delivery Address</label>
+          <input type="text" id="address" name="address" placeholder="Mangilik El Ave, Block 12, Apt 34" required>
+        </div>
+        <div>
+          <label for="dish">Menu Item</label>
+          <select id="dish" name="dish" required>
+            <option value="" disabled selected>Select a dish...</option>
+            <option value="Spicy Wagyu Burger">🔥 Spicy Wagyu Burger — ₸4,200</option>
+            <option value="Truffle Ramen Bowl">🍜 Truffle Ramen Bowl — ₸3,800</option>
+            <option value="Miso Salmon Box">🥗 Miso Salmon Box — ₸3,500</option>
+            <option value="Burrata Flatbread">🍕 Burrata Flatbread — ₸2,900</option>
+          </select>
+        </div>
+        <div>
+          <label for="qty">Quantity</label>
+          <select id="qty" name="quantity">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div>
+          <label for="notes">Special Instructions (optional)</label>
+          <textarea id="notes" name="notes" placeholder="Allergies, spice level, gate code..."></textarea>
+        </div>
+        <button type="submit" class="form-submit" id="submit-btn">
+          🔥 Place Order Now
+        </button>
+        <p class="form-note">Automation powered by n8n · Webhook connected</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div>
+    <div class="footer-logo">Flame<span>Box</span></div>
+    <div class="footer-copy">© 2025 FlameBox Cloud Kitchen · Astana, Kazakhstan · All rights reserved</div>
+  </div>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#menu">Menu</a>
+    <a href="#order">Order</a>
+    <a href="https://t.me/cloudkitchen_delivery_bot">Telegram</a>
+  </div>
+</footer>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<script>
+  // ── Mobile Nav ──
+  function toggleMenu() {
+    document.getElementById('nav-menu').classList.toggle('open');
+  }
+
+  // ── Live counter animation ──
+  const countEl = document.getElementById('live-count');
+  let base = 47;
+  setInterval(() => {
+    base += Math.random() > 0.5 ? 1 : -1;
+    if (base < 30) base = 30;
+    if (base > 60) base = 60;
+    countEl.textContent = base;
+  }, 3000);
+
+  // ── Scroll reveal ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.service-card, .step, .menu-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+
+  // ── ORDER FORM → n8n WEBHOOK ──
+  // ⚠️ REPLACE THIS URL WITH YOUR ACTUAL n8n WEBHOOK URL
+  const N8N_WEBHOOK_URL = 'https://ai.mnu.kz/webhook/flamebox-order';
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = type;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 5000);
+  }
+
+  document.getElementById('order-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Sending to Kitchen...';
+
+    const payload = {
+      source: 'website',
+      timestamp: new Date().toISOString(),
+      customer: {
+        name:    document.getElementById('fname').value,
+        phone:   document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+      },
+      order: {
+        dish:     document.getElementById('dish').value,
+        quantity: parseInt(document.getElementById('qty').value),
+        notes:    document.getElementById('notes').value,
+      }
+    };
+
+    try {
+      const res = await fetch(N8N_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        showToast('✅ Order received! Kitchen notified. Watch your WhatsApp.', 'success');
+        e.target.reset();
+      } else {
+        throw new Error(`HTTP ${res.status}`);
+      }
+    } catch (err) {
+      console.error('Webhook error:', err);
+      showToast('⚠️ Could not reach server. Please call us or use Telegram.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔥 Place Order Now';
+    }
+  });
+</script>
+</body>
+</html>
